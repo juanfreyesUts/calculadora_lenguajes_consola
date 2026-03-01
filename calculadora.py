@@ -1,4 +1,6 @@
 import sys
+from itertools import product
+
 # Estructura de menú
 def menu_principal():
     while True:
@@ -80,9 +82,20 @@ def menu_cadenas():
         elif opcion == "2":     # Concatenación
             cadena_a, cadena_b = cargar_cadenas()
             concatenacion(cadena_a, cadena_b)
-        elif opcion == "3":     #Potenciación
+        elif opcion == "3":  # Potenciación
             cadena = input("Ingrese la cadena de texto: ")
-            n = int(input("Ingrese la potencia: "))
+            entrada_n = input("Ingrese la potencia: ")
+
+            # Validar n vacío o no numérico
+            if entrada_n.strip() == "":
+                n = 0
+            else:
+                try:
+                    n = int(entrada_n)
+                except ValueError:
+                    print("La potencia debe ser un número entero.")
+                    n = 0
+
             potenciacion(cadena, n)
         elif opcion == "4":     #Reflexión
             cadena = input("Ingrese la cadena de texto: ")
@@ -113,10 +126,32 @@ def menu_lenguajes():
         if opcion == "1":       # Concatenación
             lista_a, lista_b = cargar_listas()
             concatenacion_lenguajes(lista_a, lista_b)
-        elif opcion == "2":     # Potencia
-            cadena = input("Ingrese los elementos del lenguaje separados por coma: ")
-            lista = [x.strip() for x in cadena.split(",")]
-            n = int(input("Ingrese la potencia: "))
+        elif opcion == "2":  # Potencia
+            cadena = input("Ingrese los elementos del lenguaje separados por coma: ").strip()
+            entrada_n = input("Ingrese la potencia: ").strip()
+
+            # Validar lenguaje vacío
+            if not cadena:
+                print("La potencia del lenguaje es vacía ∅")
+                return
+
+            lista = [x.strip() for x in cadena.split(",") if x.strip()]
+
+            # Validar lista vacía
+            if not lista:
+                print("La potencia del lenguaje es vacía ∅")
+                return
+
+            if not entrada_n:
+                print("La potencia del lenguaje es vacía ∅")
+                return
+
+            try:
+                n = int(entrada_n)
+            except ValueError:
+                print("La potencia del lenguaje es vacía ∅")
+                return
+
             potencia_lenguaje(lista, n)
         elif opcion == "3":     # Reflexión
             cadena = input("Ingrese una lista de cadenas de texto separados por coma: ")
@@ -131,13 +166,29 @@ def menu_lenguajes():
         elif opcion == "6":     # Clausula Kleene
             cadena = input("Ingrese una lista de cadenas de texto separados por coma: ")
             lista = [x.strip() for x in cadena.split(",")]
-            m = int(input("Ingrese hasta qué potencia desea calcular la estrella de Kleene: "))
-            clausula_kleene(lista, m)
+            entrada_m = input("Ingrese la potencia: ").strip()
+
+            if not entrada_m:
+                print("La cláusula kleene es vacía ∅")
+            else:
+                try:
+                    m = int(entrada_m)
+                    clausula_kleene(lista, m)   # o clausula_positiva
+                except ValueError:
+                    print("La cláusula kleene es vacía ∅")
         elif opcion == "7":     # Clausula positiva
             cadena = input("Ingrese una lista de cadenas de texto separados por coma: ")
             lista = [x.strip() for x in cadena.split(",")]
-            m = int(input("Ingrese hasta qué potencia desea calcular la clausula positiva: "))
-            clausula_positiva(lista, m)
+            entrada_m = input("Ingrese la potencia: ").strip()
+
+            if not entrada_m:
+                print("La cláusula positiva es vacía ∅")
+            else:
+                try:
+                    m = int(entrada_m)
+                    clausula_kleene(lista, m)   # o clausula_positiva
+                except ValueError:
+                    print("La cláusula positiva es vacía ∅")
         elif opcion == "8":
             menu_principal()
         elif opcion == "9":
@@ -167,15 +218,20 @@ def cargar_cadenas():
     return cadena_a, cadena_b
 
 def pertenencia(cadena_a, cadena_b):
+    if cadena_a == [''] and cadena_b == ['']:
+        print("Ambas cadenas están vacías. Pertenencia vacía ∅")
+        return
+    
     set_a = set(cadena_a)
     set_b = set(cadena_b)
 
     comunes = set_b & set_a  # elementos de B que están en A
 
-    if comunes:
-        print("Los elementos de B que pertenecen a A son:", ", ".join(comunes))
+    if not comunes:
+        print("Los elementos de B que pertenecen a A es: ∅")
     else:
-        print("Ningún elemento de B pertenece a A.")
+        lista_ordenada = sorted(comunes)
+        print("Los elementos de B que pertenecen a A son: ", lista_ordenada)
 
 def union(cadena_a, cadena_b):
     set_a = set(cadena_a)
@@ -192,10 +248,12 @@ def interseccion(cadena_a, cadena_b):
 
     interseccion = set_a & set_b
     elementos = ",".join(interseccion)
-    if interseccion:
-        print("La intersección (A ∩ B) es: ", elementos)
-    else:
+
+    if not elementos:
         print("La intersección (A ∩ B) es vacía ∅")
+    else:
+        lista_ordenada = sorted(elementos)
+        print("La intersección (A ∩ B) es: ", lista_ordenada)
 
 def complemento(cadena_a, cadena_b):
     set_a = set(cadena_a)
@@ -203,10 +261,12 @@ def complemento(cadena_a, cadena_b):
 
     complemento = (set_b - set_a)
     elementos = ", ".join(complemento)
-    if complemento:
-        print("El complemento de A es: ", elementos)
-    else:
+
+    if not elementos:
         print("El complemento de A es vació ∅")
+    else:
+        lista_ordenada = sorted(elementos)
+        print("El complemento de A es: ", lista_ordenada)
 
 def diferencia_absoluta(cadena_a, cadena_b):
     set_a = set(cadena_a)
@@ -236,14 +296,20 @@ def longitud(cadena):
 
 def concatenacion(cadena_a, cadena_b):
     resultado = cadena_a + cadena_b
+    if resultado == '':
+        resultado = 'vacía ∅'
     print("La concatenación es: ", resultado)
 
 def potenciacion(cadena, n):
     resultado = cadena * n
+    if resultado == '':
+        resultado = 'vacía ∅'
     print(f"La cadena '{cadena}' elevada a la potencia {n} es: {resultado}")
 
 def reflexion_cadena(cadena):
     resultado = cadena[::-1]
+    if resultado == '':
+        resultado = 'vacía ∅'
     print(f"La reflexión de la cadena '{cadena}' es: {resultado}")
 
 # Concatenación de lenguajes
@@ -295,7 +361,7 @@ def union_lenguajes(lista_a, lista_b):
 
 # Resta de lenguajes
 def resta_lenguajes(lista_a, lista_b):
-    resultado = []
+    resultado = ['']
     for x in lista_a:
         if x not in lista_b:
             resultado.append(x)
@@ -303,46 +369,59 @@ def resta_lenguajes(lista_a, lista_b):
 
 # Clausula de Kleene
 def clausula_kleene(lista, m=3):
+    # Normalizar lenguaje vacío
+    if not lista or lista == [""]:
+        print("Cláusula de Kleene: {'ε'}")
+        return
+
+    # Validar m
+    try:
+        m = int(m)
+    except (ValueError, TypeError):
+        print("Cláusula de Kleene: {'ε'}")
+        return
+
+    if m <= 0:
+        print("Cláusula de Kleene: {'ε'}")
+        return
+
     resultado = set()
-    resultado.add("")  # ε
+    resultado.add("ε")  # L⁰
 
-    for longitud in range(1, m+1):  # palabras de tamaño 1 hasta m
-        combinaciones = [[]]  # empieza con lista vacía
-        for _ in range(longitud):  
-            nuevas = []
-            for prefijo in combinaciones:
-                for simbolo in lista:
-                    nuevas.append(prefijo + [simbolo])
-            combinaciones = nuevas
-        
-        # unir cada lista de símbolos en una cadena
-        for c in combinaciones:
-            palabra = ""
-            for s in c:
-                palabra = palabra + s
-            resultado.add(palabra)
+    for longitud in range(1, m + 1):
+        combinaciones = lista[:]
+        for _ in range(1, longitud):
+            combinaciones = [x + y for x in combinaciones for y in lista]
+        resultado.update(combinaciones)
 
-    print("Cláusula de Kleene (hasta potencia", m, "):", resultado)
+    print(f"Cláusula de Kleene (hasta potencia {m}):", resultado)
 
 # Clausula positiva
 def clausula_positiva(lista, m=3):
+    # Normalizar lenguaje vacío
+    if not lista or lista == [""]:
+        print("Cláusula positiva: ∅")
+        return
+
+    # Validar m
+    try:
+        m = int(m)
+    except (ValueError, TypeError):
+        print("Cláusula positiva: ∅")
+        return
+
+    if m <= 0:
+        print("Cláusula positiva: ∅")
+        return
+
     resultado = set()
 
-    for longitud in range(1, m+1):  # palabras de tamaño 1 hasta m
-        combinaciones = [[]]  
-        for _ in range(longitud):  
-            nuevas = []
-            for prefijo in combinaciones:
-                for simbolo in lista:
-                    nuevas.append(prefijo + [simbolo])
-            combinaciones = nuevas
+    for longitud in range(1, m + 1):
+        combinaciones = lista[:]
+        for _ in range(1, longitud):
+            combinaciones = [x + y for x in combinaciones for y in lista]
+        resultado.update(combinaciones)
 
-        for c in combinaciones:
-            palabra = ""
-            for s in c:
-                palabra = palabra + s
-            resultado.add(palabra)
-
-    print("Cláusula positiva (hasta potencia", m, "):", resultado)
+    print(f"Cláusula positiva (hasta potencia {m}):", resultado)
 
 menu_principal()
